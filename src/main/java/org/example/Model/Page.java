@@ -1,26 +1,47 @@
 package org.example.Model;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.Getter;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
 
-@Data
-@AllArgsConstructor
+@Getter
 public class Page {
 
-    private Long id;
-    private String name;
+    private static final AtomicLong ID_GENERATOR = new AtomicLong(1);
+
+    private final Long id;
+    private final String name;
+
     private String path;
     private Page parent;
-    private List<Page> children;
-    private List<Component> components;
+
+    private final List<Page> children = new ArrayList<>();
+    private final List<Component> components = new ArrayList<>();
+
+    public Page(String name) {
+        this.id = ID_GENERATOR.getAndIncrement();
+        this.name = name;
+    }
 
     public void addChild(Page child) {
-        child.setParent(this);
+        if (child == null) {
+            throw new IllegalArgumentException("Child cannot be null");
+        }
+
+        child.parent = this;
         this.children.add(child);
-        child.updatePath();
+
+        refreshPaths(child);
+    }
+
+    private void refreshPaths(Page node) {
+        node.updatePath();
+
+        for (Page child : node.children) {
+            refreshPaths(child);
+        }
     }
 
     public void addComponent(Component component) {
@@ -28,10 +49,13 @@ public class Page {
     }
 
     public void updatePath() {
-        if (parent == null || parent.getPath() == null) {
+        if (parent == null) {
             this.path = "/" + name;
         } else {
-            this.path = parent.getPath() + "/" + name;
+            if (parent.path == null) {
+                parent.updatePath();
+            }
+            this.path = parent.path + "/" + name;
         }
     }
 }
