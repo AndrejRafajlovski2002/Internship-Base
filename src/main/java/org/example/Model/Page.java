@@ -1,8 +1,10 @@
 package org.example.Model;
 
+import lombok.AccessLevel;
 import lombok.Getter;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -17,7 +19,9 @@ public class Page {
     private String path;
     private Page parent;
 
+    @Getter(AccessLevel.NONE)
     private final List<Page> children = new ArrayList<>();
+    @Getter(AccessLevel.NONE)
     private final List<Component> components = new ArrayList<>();
 
     public Page(String name) {
@@ -25,27 +29,35 @@ public class Page {
         this.name = name;
     }
 
+    public List<Page> getChildren() {
+        return Collections.unmodifiableList(children);
+    }
+
+    public List<Component> getComponents() {
+        return Collections.unmodifiableList(components);
+    }
+
     public void addChild(Page child) {
         if (child == null) {
             throw new IllegalArgumentException("Child cannot be null");
         }
-
         child.parent = this;
-        this.children.add(child);
-
+        children.add(child);
         refreshPaths(child);
+    }
+
+    public void addComponent(Component component) {
+        if (component == null) {
+            throw new IllegalArgumentException("Component cannot be null");
+        }
+        components.add(component);
     }
 
     private void refreshPaths(Page node) {
         node.updatePath();
-
         for (Page child : node.children) {
             refreshPaths(child);
         }
-    }
-
-    public void addComponent(Component component) {
-        this.components.add(component);
     }
 
     public void updatePath() {

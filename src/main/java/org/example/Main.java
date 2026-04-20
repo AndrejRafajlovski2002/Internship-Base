@@ -1,9 +1,11 @@
 package org.example;
 
-public class Main {
+/**
+ * Program entry; delegates to {@link Application}.
+ */
+public final class Main {
 
     public static void main(String[] args) {
-        Exercise1Demo.run();
-
+        new Application().run();
     }
 }

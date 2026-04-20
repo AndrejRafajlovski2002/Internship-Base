@@ -4,7 +4,7 @@ import lombok.Getter;
 import org.example.Model.Page;
 
 import java.time.LocalDate;
-
+import java.util.Objects;
 
 @Getter
 public class ArticlePage extends Page {
@@ -14,20 +14,12 @@ public class ArticlePage extends Page {
 
     public ArticlePage(String name, String author, LocalDate publishedDate) {
         super(name);
-        validateFields(author, publishedDate);
-        this.author = author;
-        this.publishedDate = publishedDate;
-    }
-
-    private void validateFields(String author, LocalDate publishedDate) {
-
-        if (author == null || author.isBlank()) {
-            throw new IllegalArgumentException("Author must not be null or blank");
+        Objects.requireNonNull(author, "author");
+        String a = author.strip();
+        if (a.isEmpty()) {
+            throw new IllegalArgumentException("author must not be blank");
         }
-
-        if (publishedDate == null) {
-            throw new IllegalArgumentException("Published date must not be null");
-        }
+        this.author = a;
+        this.publishedDate = Objects.requireNonNull(publishedDate, "publishedDate");
     }
-
 }
