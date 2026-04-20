@@ -1,0 +1,2 @@
+﻿# Tests: keep out of Cursor indexing / AI context (still run with mvn test / IDE runner)
+src/test/
